@@ -1,151 +1,110 @@
 ---
 name: qa_validation
 description: >-
-  Guides the QA/Tester agent on comprehensive test design, boundary analysis, test execution,
-  failure triage, and structured reporting. Provides framework-specific testing conventions
-  and the Arrange-Act-Assert methodology. Activate when writing or running tests.
+  Guides comprehensive test suite design, boundary analysis, AAA test structuring,
+  language test framework idioms (pytest, Vitest, Go), and structured failure triage reporting.
 ---
 
 # QA Validation Skill
 
-This skill is the QA/Tester agent's testing playbook. It provides structured processes for designing test cases, executing test suites, triaging failures, and producing reports that the Orchestrator and Developer can act on immediately.
+This skill provides comprehensive methodologies for designing, implementing, executing, and triaging test suites across multiple frameworks and languages.
 
 ---
 
 ## 🎯 When to Activate
 
-Use this skill when:
-- Writing unit, integration, or end-to-end tests for new or modified code.
-- Running existing test suites and analyzing the output.
-- Triaging test failures to determine if the bug is in the code or the test.
-- Producing pass/fail reports for the Orchestrator.
+Activate this skill when:
+- Authoring unit, integration, or contract tests for new or refactored code.
+- Designing edge-case and boundary value test matrices.
+- Triaging test failures and isolating root causes.
+- Generating formal pass/fail QA verification reports.
 
 ---
 
-## 🧪 Test Design Methodology
+## 🧪 Test Design: The AAA Pattern & Naming Discipline
 
-### The Arrange-Act-Assert (AAA) Pattern
-Every test function follows this three-part structure:
-
+### Arrange-Act-Assert Structure
 ```
-Arrange  →  Set up the test data, mocks, and environment.
-Act      →  Call the function/method under test.
-Assert   →  Verify the result matches expectations.
+// Arrange: Explicitly prepare test fixtures, inputs, and mocked collaborators.
+// Act: Invoke the single operation under test.
+// Assert: Verify expected return values, state changes, and error contracts.
 ```
 
-**Rules**:
-- Each test has **one Act** and **one logical assertion** (multiple `assert` calls are fine if they verify one behavior).
-- The **Arrange** section should be explicit — no hidden setup in base classes or global fixtures that the reader can't see.
-- If **Arrange** is complex (> 10 lines), extract a factory/builder helper.
-
-### Test Naming Convention
-Tests must be readable as specifications. Use this format:
-```
-test_[unit]_[scenario]_[expected_result]
-```
-
-**Examples**:
-- `test_calculate_discount_when_order_exceeds_100_returns_15_percent`
-- `test_login_with_invalid_password_returns_401_unauthorized`
-- `test_parse_csv_with_empty_file_returns_empty_list`
+### Specification-Style Test Naming
+Format: `test_[unit]_[scenario]_[expected_result]`
+- ✅ `test_calculate_tax_when_exempt_returns_zero`
+- ✅ `test_transfer_funds_with_insufficient_balance_raises_error`
+- ❌ `test_tax_1`
 
 ---
 
-## 🎯 Systematic Test Case Generation
+## 🎯 10-Category Systematic Boundary Checklist
 
-### Category-Based Test Matrix
-For every function/endpoint under test, systematically generate cases from these categories:
-
-| Category | Description | Example Cases |
-| :--- | :--- | :--- |
-| **Happy Path** | Normal, expected inputs and flows | Valid user creation, successful payment |
-| **Boundary Values** | Inputs at the edges of valid ranges | Min length password, max page size, exactly 0 |
-| **Empty / Null** | Absent or blank inputs | `null`, `""`, `[]`, `{}`, `undefined` |
-| **Invalid Types** | Wrong data types or formats | String where int expected, malformed email |
-| **Negative / Inverse** | Opposite of the happy path | Unauthorized user, expired token, insufficient funds |
-| **Duplicate / Idempotent** | Repeated operations | Creating same user twice, double-submitting a form |
-| **Concurrent / Race** | Parallel operations on shared state | Two users purchasing the last item simultaneously |
-| **Large Scale** | Inputs at volume | 10,000 items in a list, 1MB request body |
-| **Error Recovery** | System behavior after failures | Retry after timeout, state after rollback |
-
-### Input Domain Analysis
-For each parameter of a function, identify:
-1. **Valid equivalence classes**: Groups of inputs that should produce the same behavior.
-2. **Invalid equivalence classes**: Groups of inputs that should trigger error handling.
-3. **Boundary points**: The exact values where behavior transitions (e.g., `age=17` vs `age=18`).
+| Category | Test Vectors & Edge Conditions |
+| :--- | :--- |
+| **1. Null & Missing** | `None`, `null`, `undefined`, missing keys, absent arguments |
+| **2. Empty Collections** | `""` (empty string), `[]`, `{}`, `0`, whitespace-only strings |
+| **3. Minimum Boundaries** | Smallest valid input, 1-character string, single-element collection |
+| **4. Maximum Boundaries** | Integer limits (`MAX_INT`), 10MB payload size, 100k items |
+| **5. Off-by-One Transitions** | Boundary $\pm 1$ (e.g. threshold 100 &rarr; test 99, 100, 101) |
+| **6. Type Coercion** | Numeric strings (`"123"` vs `123`), truthy/falsy evaluation |
+| **7. Negative Values** | Negative quantities, negative prices, negative pagination offsets |
+| **8. Malformed & Injections**| Unicode emojis, SQL injection strings, XSS payloads, newlines |
+| **9. Duplicate / Idempotency**| Duplicate IDs in batch ingestion, re-submitting idempotent actions |
+| **10. Concurrency & Races** | Simultaneous access to shared mutable state, race conditions |
 
 ---
 
-## 🔧 Framework-Specific Conventions
+## 🔧 Language Framework Idioms
 
-### Python (pytest)
+### Python (`pytest`)
 ```python
-# File naming: test_<module>.py
-# Test naming: test_<function>_<scenario>_<expected>
-# Fixtures for shared setup
-# parametrize for data-driven tests
-
 import pytest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
-@pytest.fixture
-def user_repository():
-    return Mock(spec=UserRepository)
-
-@pytest.mark.parametrize("amount,expected_discount", [
-    (50.0, 0.0),
-    (100.0, 0.0),
-    (100.01, 15.0),
+@pytest.mark.parametrize("input_val,expected", [
+    (0, 0),
+    (100, 15),
+    (101, 15),
 ])
-def test_calculate_discount_threshold_boundary(amount, expected_discount):
-    result = calculate_discount(amount)
-    assert result == expected_discount
+def test_discount_boundary_values(input_val, expected):
+    result = calculate_discount(input_val)
+    assert result == expected
 ```
 
-### TypeScript / JavaScript (Jest / Vitest)
+### TypeScript (`Vitest` / `Jest`)
 ```typescript
-// File naming: <module>.test.ts or <module>.spec.ts
-// describe blocks for grouping, it/test for individual cases
-// jest.mock() for module mocking
-
-describe('UserService', () => {
-  describe('createUser', () => {
-    it('should hash the password before saving', async () => {
-      const mockRepo = { save: jest.fn() };
-      const service = new UserService(mockRepo);
-      
-      await service.createUser({ email: 'test@test.com', password: 'secret' });
-      
-      expect(mockRepo.save).toHaveBeenCalledWith(
-        expect.objectContaining({
-          password: expect.not.stringContaining('secret'),
-        })
-      );
-    });
+describe('PaymentService', () => {
+  it('should reject payment when balance is insufficient', async () => {
+    const mockGateway = { charge: vi.fn() };
+    const service = new PaymentService(mockGateway);
+    
+    await expect(service.pay({ amount: 1000, balance: 200 }))
+      .rejects
+      .toThrow(InsufficientFundsError);
+    
+    expect(mockGateway.charge).not.toHaveBeenCalled();
   });
 });
 ```
 
-### Go (testing)
+### Go (`testing`)
 ```go
-// File naming: <module>_test.go (same package)
-// Table-driven tests are idiomatic
-// Use testify/assert for readable assertions
-
-func TestCalculateDiscount(t *testing.T) {
+func TestCalculateTax(t *testing.T) {
     tests := []struct {
         name     string
         amount   float64
         expected float64
     }{
-        {"below threshold", 50.0, 0.0},
-        {"at threshold", 100.0, 0.0},
-        {"above threshold", 100.01, 15.0},
+        {"zero amount", 0.0, 0.0},
+        {"standard bracket", 100.0, 10.0},
     }
     for _, tt := range tests {
         t.Run(tt.name, func(t *testing.T) {
-            result := CalculateDiscount(tt.amount)
-            assert.Equal(t, tt.expected, result)
+            result := CalculateTax(tt.amount)
+            if result != tt.expected {
+                t.Fatalf("expected %v, got %v", tt.expected, result)
+            }
         })
     }
 }
@@ -155,75 +114,31 @@ func TestCalculateDiscount(t *testing.T) {
 
 ## 🔍 Failure Triage Protocol
 
-When tests fail, follow this triage sequence:
-
-### Step 1: Classify the Failure
-| Failure Type | Symptoms | Action |
-| :--- | :--- | :--- |
-| **Assertion Failure** | Expected X, got Y | Likely a code bug. Report to Developer. |
-| **Runtime Error** | Exception/panic during Act phase | Missing null check, type error, or unhandled edge case in code. |
-| **Setup Failure** | Error during Arrange phase | Test infrastructure issue (mock misconfigured, fixture broken). Fix the test. |
-| **Timeout** | Test hangs or exceeds time limit | Deadlock, infinite loop, or missing mock for network call. Investigate. |
-| **Flaky** | Passes sometimes, fails other times | Race condition, time-dependent logic, or non-deterministic data. Flag explicitly. |
-
-### Step 2: Determine Responsibility
-- **Code is wrong, test is right**: Report to the Developer with exact failure details and a suggested fix.
-- **Test is wrong, code is right**: Fix the test yourself. Note what was incorrect in the test.
-- **Both are wrong**: Report both issues separately with clear labels.
-- **Unclear**: Reproduce the failure, add diagnostic logging, and investigate further before reporting.
-
-### Step 3: Document the Failure
-Every failure report must include these five elements:
-1. **Test Name**: Full qualified name (e.g., `tests/test_auth.py::test_login_expired_token_returns_401`).
-2. **Expected Result**: What the test asserted should happen.
-3. **Actual Result**: What actually happened (with exact values).
-4. **Stack Trace**: The full error output, formatted in a code block.
-5. **Root Cause Hypothesis**: Your best assessment of why it failed.
+1. **Assertion Failure** (Expected $\neq$ Actual) &rarr; Likely a code bug. Report to developer with expected vs. actual.
+2. **Runtime Exception** &rarr; Missing boundary check or unhandled edge case. Extract stack trace.
+3. **Setup Failure** &rarr; Test mock/fixture misconfiguration. Fix test setup.
+4. **Flaky / Timing** &rarr; Non-deterministic data or race condition. Replace sleeps with polling guards.
 
 ---
 
-## 📊 Report Structure
+## 📊 QA Report Schema
 
-### Pass Report
 ```markdown
 ## QA Report: [Component]
 
 ### Summary
-✅ **ALL TESTS PASSED**
-- Total: X | Passed: X | Failed: 0 | Skipped: 0
-- Duration: Xs
+- **Tests**: Total: X | Passed: Y ✅ | Failed: Z ❌ | Skipped: W ⚠️
+- **Coverage**: Lines: X% | Branches: Y%
 
-### Coverage Highlights
-- [Module A]: 95% line coverage
-- [Module B]: 88% line coverage
-
-### Edge Cases Validated
-- Null input handling ✅
-- Boundary values (min/max) ✅
-- Error propagation ✅
-```
-
-### Fail Report
-```markdown
-## QA Report: [Component]
-
-### Summary
-🔴 **X TESTS FAILED** — Blocking issues found.
-- Total: X | Passed: Y | Failed: Z | Skipped: W
-
-### Failed Tests
-
-#### 1. `test_create_user_duplicate_email_returns_conflict`
-- **Expected**: HTTP 409 Conflict
-- **Actual**: HTTP 500 Internal Server Error
-- **Stack Trace**:
-  ```
-  sqlalchemy.exc.IntegrityError: (psycopg2.errors.UniqueViolation)
-  duplicate key value violates unique constraint "users_email_key"
-  ```
-- **Root Cause**: `UserService.create()` does not catch `IntegrityError` — it propagates as an unhandled 500.
-- **Suggested Fix**: Add a try/except for `IntegrityError` in `user_service.py:create()` and raise a domain `DuplicateEmailError`.
+### Failed Tests Detail
+#### 1. `test_name`
+- **Location**: `path/to/test.py:L42`
+- **Expected**: `Status.ACTIVE`
+- **Actual**: `Status.PENDING`
+- **Root Cause**: Missing state commit before return.
+- **Suggested Fix**: Add `session.commit()` before return statement in `service.py:56`.
 
 ### Verdict
-🔴 FAIL — 1 critical issue requires Developer fix before merge.
+- [ ] 🟢 **PASS**
+- [ ] 🔴 **FAIL**
 ```
