@@ -31,5 +31,24 @@ Modular procedural playbooks loaded on-demand via Antigravity's progressive disc
 
 ## 🚀 Installation into Antigravity
 
-* **Global Plugin**: Installed into `~/.gemini/config/plugins/dev-agents-plugin/`
-* **Agent Definitions**: Installed into `~/.gemini/config/agents/`
+This repository is formatted as a ready-to-deploy **Antigravity Plugin** (`dev-agents-plugin`).
+
+### One-Click Installation
+
+**Windows (PowerShell):**
+```powershell
+.\install.ps1
+```
+
+**Linux / macOS (Bash):**
+```bash
+chmod +x install.sh
+./install.sh
+```
+
+### Destination Paths
+* **Global Plugin**: `~/.gemini/config/plugins/dev-agents-plugin/`
+* **Agent Definitions**: `~/.gemini/config/agents/`
+
+Once installed, Antigravity automatically detects all 5 agents and 4 skills across all workspaces and CLI commands.
+
