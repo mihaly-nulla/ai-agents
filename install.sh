@@ -23,3 +23,11 @@ for folder in "$REPO_ROOT/agents"/*; do
 done
 
 echo "Plugin successfully installed into: $PLUGIN_DIR"
+
+if [ "$1" != "--skip-mcp" ]; then
+  echo ""
+  if [ -f "$REPO_ROOT/setup_mcp.sh" ]; then
+    chmod +x "$REPO_ROOT/setup_mcp.sh"
+    "$REPO_ROOT/setup_mcp.sh"
+  fi
+fi

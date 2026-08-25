@@ -1,4 +1,9 @@
 ﻿# Antigravity Plugin Installer (PowerShell)
+param(
+    [switch]$SkipMCP,
+    [string]$FigmaToken = $env:FIGMA_ACCESS_TOKEN
+)
+
 $ErrorActionPreference = "Stop"
 
 $repoRoot = $PSScriptRoot
@@ -30,6 +35,14 @@ foreach ($folder in $agentFolders) {
     }
 }
 
-Write-Host "
-Plugin successfully installed into: $pluginDir" -ForegroundColor Green
+Write-Host "`nPlugin successfully installed into: $pluginDir" -ForegroundColor Green
 Write-Host "Antigravity will automatically detect and load these agents and skills." -ForegroundColor Cyan
+
+# Optional / Automatic MCP Setup
+if (-not $SkipMCP) {
+    Write-Host "`nConfiguring and verifying MCP servers..." -ForegroundColor Cyan
+    $mcpSetupScript = Join-Path $repoRoot "setup_mcp.ps1"
+    if (Test-Path $mcpSetupScript) {
+        & $mcpSetupScript -FigmaToken $FigmaToken
+    }
+}

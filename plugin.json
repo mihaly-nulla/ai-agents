@@ -1,7 +1,7 @@
 ﻿{
   "name": "dev-agents-plugin",
-  "version": "1.0.0",
-  "description": "Custom engineering agents and procedural skills for agile orchestration, clean architecture, automated QA, and technical research.",
+  "version": "1.1.0",
+  "description": "Custom engineering agents and procedural skills for agile orchestration, clean architecture, automated QA, technical research, and MCP development/testing.",
   "author": {
     "name": "Custom"
   },
@@ -12,6 +12,7 @@
     "brainstorming",
     "qa",
     "researcher",
+    "mcp",
     "solid",
     "testing"
   ]
