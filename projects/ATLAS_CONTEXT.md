@@ -1,4 +1,4 @@
-﻿# ATLAS — Product & Architectural Context for AI Agents
+# ATLAS — Product & Architectural Context for AI Agents
 
 **A.T.L.A.S** = **Adaptive Talking Layer for Autonomous Simulated-characters**.
 
@@ -116,11 +116,24 @@ When presenting to accelerator juries, use the **3-Tier Pitch Architecture**:
 | **Heart Subsystem** | `Genesis/Heart/` | `IdentityModule`, `PersonalityModule` (OCEAN, Schwartz, DialogueStyle), `AffectionModule` (Affection/Trust graphs) |
 | **Mind Subsystem** | `Genesis/Mind/` | `MemoryModule` (Episodic turns, salience), `KnowledgeModule` (Concept docs) |
 | **Speech Subsystem** | `Genesis/Speech/` | `PromptBuilder`, `ProfilePromptMarkdown`, `DialogueOrchestrator`, `ILLMProvider` |
-| **Dev Telemetry** | `Atlas.Studio` / `StudioBridgeClient` | Non-blocking SSE telemetry, $N \times N$ social heatmaps, live inspectors |
+| **C-ABI Unmanaged Interop** | `Genesis/Interop.cs` | `[UnmanagedCallersOnly(EntryPoint = "atlas_tick")]` for native C++ / Unreal / Godot embedding |
+| **Dev Telemetry & Studio** | `Atlas.Studio` | .NET 10 Minimal APIs (`Endpoints/`), Photino Win32 desktop shell (`dist/Atlas.exe`), OpenAPI/Scalar (`/scalar/v1`), JSON Schema exports (`/api/schemas/brain`) |
+| **Studio Frontend** | `Atlas.Studio/wwwroot/` | Zero-build Native ES Modules, Cytoscape Web Worker physics (`layout-worker.js`), Persistent Social Cross-Matrix & Timeline (`heatmap.js`), 3-Theme engine (`css/`) |
+| **Automated Testing** | `Atlas.Tests` | xUnit test suite + Monte Carlo headless simulation tests (`SimulationStressTests.cs`) + Playwright visual validation |
+
+---
+
+## 🎨 8. Studio Curated Theme System & Strict Rules
+1. **🌿 Organic Earth (Default)**: Warm parchment canvas (`#EBE5D9`), olive green sidebar (`#5E7153`), warm terracotta accents (`#E4A777`), espresso brutalist ink outlines (`#4A4036`).
+2. **📟 Retro DOS Lab**: Deep navy canvas (`#1F2D47`), slate blue panels (`#455E8C`), glowing off-white/cyan monospace font, neon thermal matrices, and hexagonal graph nodes.
+3. **💾 System-95 Pastel**: Warm apricot canvas (`#FDE8D0`), classic Windows 95 grey panels (`#ECE9D8`), lavender gradient title bars (`#7980C0` → `#B0A8B9`), tactile 3D outset/inset bevels, and hexagonal graph nodes.
+- **CRITICAL RULE — STRICT COLOR LOCKING:** You must **NEVER** change, replace, or alter any color variables, color values, or UI theme palette hex codes without explicitly proposing it and obtaining user approval first.
 
 ---
 
 ## 🧭 Instructions for Coding & Research Agents
 1. **Preserve the Psychological Modeling Pipeline:** Do not replace deterministic OCEAN/Schwartz score compositions with free-form prompt blobs.
-2. **Maintain netstandard2.1 Compatibility:** Genesis core must remain lightweight, high-performance, and portable to Unity, Godot, and mobile runtimes.
+2. **Maintain netstandard2.1 Compatibility for Genesis Core:** Genesis engine must remain lightweight, high-performance, and portable to Unity, Godot, and mobile runtimes.
 3. **Respect Architectural Separation:** Keep the Core Engine (`Genesis`), Developer Tooling (`Atlas.Studio`), Desktop Game (`Sorrow Is End`), and Mobile Client (`A.T.L.A.S Hub`) cleanly modularized with zero circular dependencies.
+4. **Desktop Shell & Endpoint Standards:** Studio must support both native desktop execution (`dist/Atlas.exe` via dedicated STA thread) and headless CLI execution (`--headless`), with typed endpoint route groups and OpenAPI 3.1 contracts.
+5. **Zero-Build Frontend Purity:** Keep Studio frontend purely Native ESM with import maps. Never introduce Node.js, Webpack, or npm build steps.

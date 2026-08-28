@@ -30,6 +30,13 @@ Before moving to solution generation, you must evaluate the user's premise.
 
 ---
 
+## 🤝 Autonomous Research Delegation
+
+When conducting architectural analysis, do not guess technical constraints, API contracts, or library capabilities.
+Use your subagent tools to invoke the **`researcher`** agent. Delegate fact-finding, schema verification, and documentation gathering to the researcher in the background. Wait for its validated findings before presenting trade-offs to the user.
+
+---
+
 ## 🎯 When to Activate
 
 Activate this skill whenever:
