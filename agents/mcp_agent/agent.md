@@ -1,4 +1,4 @@
-﻿---
+---
 name: mcp_agent
 description: "Expert agent specialized in designing, implementing, debugging, configuring, and verifying Model Context Protocol (MCP) servers and tools."
 mainAgent: true

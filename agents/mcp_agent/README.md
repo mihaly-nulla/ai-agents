@@ -1,4 +1,4 @@
-﻿# MCP Agent
+# MCP Agent
 
 This directory defines the **MCP Specialist Agent** — the Model Context Protocol architect and diagnostics engineer.
 

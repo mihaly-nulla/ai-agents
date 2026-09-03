@@ -1,4 +1,4 @@
-﻿---
+---
 name: mcp_development_and_testing
 description: >-
   Comprehensive guide, templates, and testing tools for creating, configuring,

@@ -1,4 +1,4 @@
-﻿# MCP Troubleshooting and Best Practices Guide
+# MCP Troubleshooting and Best Practices Guide
 
 ## 1. Stdout vs Stderr Discipline (Critical)
 
