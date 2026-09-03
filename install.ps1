@@ -64,24 +64,56 @@ Copy-Item -Force "$repoRoot\installed_version.json" "$pluginDir\installed_versio
 $destSkillsDir = Join-Path $pluginDir "skills"
 
 if ($isDevMode) {
-    # Remove existing skills folder/junction if present
+    # If already a junction pointing to this repo, nothing to do
+    $isCurrentJunction = $false
     if (Test-Path $destSkillsDir) {
         $item = Get-Item $destSkillsDir
         if ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
-            $item.Delete()
+            if ($item.Target -contains "$repoRoot\skills" -or $item.Target -eq "$repoRoot\skills") {
+                $isCurrentJunction = $true
+            } else {
+                $item.Delete()
+            }
         } else {
             Remove-Item -Recurse -Force $destSkillsDir
         }
     }
-    # Create directory junction for instant live reflection
-    New-Item -ItemType Junction -Path $destSkillsDir -Target "$repoRoot\skills" | Out-Null
-    Write-Host "      Created live link: $destSkillsDir -> $repoRoot\skills" -ForegroundColor Green
+    
+    if (-not $isCurrentJunction) {
+        New-Item -ItemType Junction -Path $destSkillsDir -Target "$repoRoot\skills" | Out-Null
+        Write-Host "      Created live link: $destSkillsDir -> $repoRoot\skills" -ForegroundColor Green
+    } else {
+        Write-Host "      Live link already configured: $destSkillsDir -> $repoRoot\skills" -ForegroundColor Green
+    }
 } else {
+    # If switching from dev junction to standard copy mode, delete junction first (does NOT delete target files)
+    if (Test-Path $destSkillsDir) {
+        $item = Get-Item $destSkillsDir
+        if ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+            Write-Host "      Removing existing junction link to switch to copy mode..." -ForegroundColor DarkGray
+            $item.Delete()
+        }
+    }
+
     if (-not (Test-Path $destSkillsDir)) {
         New-Item -ItemType Directory -Force -Path $destSkillsDir | Out-Null
     }
-    Copy-Item -Recurse -Force "$repoRoot\skills\*" "$destSkillsDir\"
-    Write-Host "      Copied skills to: $destSkillsDir" -ForegroundColor Green
+
+    # If it's already a junction pointing to source, copying into itself would lock files
+    $isReparse = $false
+    if (Test-Path $destSkillsDir) {
+        $item = Get-Item $destSkillsDir
+        if ($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) {
+            $isReparse = $true
+        }
+    }
+
+    if (-not $isReparse) {
+        Copy-Item -Recurse -Force "$repoRoot\skills\*" "$destSkillsDir\"
+        Write-Host "      Copied skills to: $destSkillsDir" -ForegroundColor Green
+    } else {
+        Write-Host "      Skills already live-linked via junction." -ForegroundColor Green
+    }
 }
 
 # 4. Install Agent Personas
@@ -98,7 +130,7 @@ foreach ($folder in $agentFolders) {
     }
 }
 
-Write-Host "`n✔ Plugin & Agents installed successfully into: $pluginDir" -ForegroundColor Green
+Write-Host "`n Plugin & Agents installed successfully into: $pluginDir" -ForegroundColor Green
 Write-Host "Antigravity will automatically detect all personas and procedural playbooks." -ForegroundColor Cyan
 
 # 5. MCP Setup

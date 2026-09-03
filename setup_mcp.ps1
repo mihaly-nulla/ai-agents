@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     Automated MCP Server Installer & Configurator for Antigravity with Isolated venv support.
 .DESCRIPTION
@@ -173,7 +173,7 @@ $mcpConfig.mcpServers["figma"] = @{
 }
 
 $jsonOutput = $mcpConfig | ConvertTo-Json -Depth 10
-Set-Content -Path $configFile -Value $jsonOutput -Encoding utf8
+[System.IO.File]::WriteAllText($configFile, $jsonOutput, (New-Object System.Text.UTF8Encoding($false)))
 Write-Host "      MCP configuration saved to: $configFile" -ForegroundColor Green
 
 # 6. Run verification
