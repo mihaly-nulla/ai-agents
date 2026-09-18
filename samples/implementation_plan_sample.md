@@ -26,19 +26,19 @@ Make Characters, Environments, and Races fully editable after creation in Atlas 
 
 **Goal**: Fix data-destroying bugs and fill domain-layer gaps before any editing UI work.
 
-#### [MODIFY] [CharacterFactory.cs](file:///c:/C%23/General/A.T.L.A.S/Genesis/Factory/NPCs/CreationModule/systems/CharacterFactory.cs)
+#### [MODIFY] [CharacterFactory.cs](file:///workspace/Genesis/Factory/NPCs/CreationModule/systems/CharacterFactory.cs)
 - **Add `RemoveNPC(string npcId)`**: `_allNpcBrains.RemoveAll(b => b.GetNPCID() == npcId);`
 
-#### [MODIFY] [IFileStorage.cs](file:///c:/C%23/General/A.T.L.A.S/Genesis/Factory/Tools/IFileStorage.cs)
+#### [MODIFY] [IFileStorage.cs](file:///workspace/Genesis/Factory/Tools/IFileStorage.cs)
 - **Add `Delete(int type, string fileName)`** method to the storage interface.
 
-#### [MODIFY] [DiskFileStorage.cs](file:///c:/C%23/General/A.T.L.A.S/Genesis/Factory/Tools/DiskFileStorage.cs)
+#### [MODIFY] [DiskFileStorage.cs](file:///workspace/Genesis/Factory/Tools/DiskFileStorage.cs)
 - **Implement `Delete`**: Path resolution, sanitization, and `File.Delete(path)` with directory boundary protection.
 
 #### [MODIFY] [InMemoryStorage (if present / mocked in tests)]
 - **Implement `Delete`**: Remove entry from in-memory dictionary.
 
-#### [MODIFY] [Program.cs](file:///c:/C%23/General/A.T.L.A.S/Atlas.Studio/Program.cs)
+#### [MODIFY] [Program.cs](file:///workspace/Atlas.Studio/Program.cs)
 - **Fix destructive character save**: In `POST /api/characters/{id}`, replace `Characters.Create(id)` with `Characters.Get(id)`. If handle exists, mutate `handle.Brain.NpcIdentity`, `handle.Brain.NpcPersonality`, etc. directly. Only fall back to `Create` for genuinely new characters.
 - **Fix universe catalog desync**: In `POST /api/universe/environments`, also call `studio.Runtime.Universe.CreateEnvironment(id)...Build()` to register in `EnvironmentFactory`. Same for `POST /api/universe/races`.
 
@@ -48,7 +48,7 @@ Make Characters, Environments, and Races fully editable after creation in Atlas 
 
 **Goal**: Complete character editing (identity, full personality, dialogue style, relationships) and deletion.
 
-#### Backend — [MODIFY] [Program.cs](file:///c:/C%23/General/A.T.L.A.S/Atlas.Studio/Program.cs)
+#### Backend — [MODIFY] [Program.cs](file:///workspace/Atlas.Studio/Program.cs)
 
 New endpoints:
 
@@ -69,7 +69,7 @@ The `PUT` endpoint will:
 6. Save to storage if persistent
 7. **Never** rebuild the Brain from scratch
 
-#### Frontend — [MODIFY] [characters.html](file:///c:/C%23/General/A.T.L.A.S/Atlas.Studio/wwwroot/screens/characters.html)
+#### Frontend — [MODIFY] [characters.html](file:///workspace/Atlas.Studio/wwwroot/screens/characters.html)
 
 Convert the right-pane inspector into a **tabbed layout** with 3 tabs:
 
@@ -88,14 +88,14 @@ Convert the right-pane inspector into a **tabbed layout** with 3 tabs:
   * 💾 **Save Changes** button (calls `PUT /api/characters/{id}`)
   * 🗑️ **Delete Character** button (with confirmation dialog, calls `DELETE /api/characters/{id}`)
 
-#### Frontend — [MODIFY] [store.js](file:///c:/C%23/General/A.T.L.A.S/Atlas.Studio/wwwroot/js/store.js)
+#### Frontend — [MODIFY] [store.js](file:///workspace/Atlas.Studio/wwwroot/js/store.js)
 - Add `activeTab: 'identity'` to characters store
 - Add `updateIdentity()` and `updatePersonality()` methods
 - Add `saveSelected()` refactor — unified save sending complete state
 - Add `deleteCharacter(id)` method with confirmation
 - Add `relationships: []` to selected character state and relationship CRUD handlers
 
-#### Frontend — [MODIFY] [styles.css](file:///c:/C%23/General/A.T.L.A.S/Atlas.Studio/wwwroot/css/styles.css)
+#### Frontend — [MODIFY] [styles.css](file:///workspace/Atlas.Studio/wwwroot/css/styles.css)
 - Add tab navigation styles (`.inspector-tabs`, `.tab-btn`, `.tab-btn.active`) using the Organic Earth palette
 - Tab active state: `--bg-card-warm` (`#E4A777`) bottom border accent
 - Relationship row card styles with terracotta accents
@@ -106,7 +106,7 @@ Convert the right-pane inspector into a **tabbed layout** with 3 tabs:
 
 **Goal**: Environment editing, deletion, and sub-location management.
 
-#### Backend — [MODIFY] [Program.cs](file:///c:/C%23/General/A.T.L.A.S/Atlas.Studio/Program.cs)
+#### Backend — [MODIFY] [Program.cs](file:///workspace/Atlas.Studio/Program.cs)
 
 New endpoints:
 
@@ -118,7 +118,7 @@ New endpoints:
 | `PUT /api/universe/environments/{id}/locations/{locId}` | `PUT` | Update a sub-location |
 | `DELETE /api/universe/environments/{id}/locations/{locId}` | `DELETE` | Remove a sub-location |
 
-#### Frontend — [MODIFY] [environments.html](file:///c:/C%23/General/A.T.L.A.S/Atlas.Studio/wwwroot/screens/environments.html)
+#### Frontend — [MODIFY] [environments.html](file:///workspace/Atlas.Studio/wwwroot/screens/environments.html)
 - Convert from card-grid-only to **split-view** (matching Characters pattern):
   - **Left pane**: Scrollable card list of environments (click to select)
   - **Right pane — Inspector**: Editable fields (Name, Type/Biome, Sensory Description, Characteristics as tag chips, Historical Context textarea)
@@ -128,7 +128,7 @@ New endpoints:
     - "Add Location" button opens an inline form
   - 💾 Save / 🗑️ Delete buttons in the action bar
 
-#### Frontend — [MODIFY] [store.js](file:///c:/C%23/General/A.T.L.A.S/Atlas.Studio/wwwroot/js/store.js)
+#### Frontend — [MODIFY] [store.js](file:///workspace/Atlas.Studio/wwwroot/js/store.js)
 - Add `selectedId`, `selected` (deep clone) to environments store
 - Add `selectEnvironment(id)`, `saveSelected()`, `deleteEnvironment(id)`
 - Add sub-location CRUD methods (`addLocation`, `updateLocation`, `deleteLocation`)
@@ -139,7 +139,7 @@ New endpoints:
 
 **Goal**: Race editing and deletion.
 
-#### Backend — [MODIFY] [Program.cs](file:///c:/C%23/General/A.T.L.A.S/Atlas.Studio/Program.cs)
+#### Backend — [MODIFY] [Program.cs](file:///workspace/Atlas.Studio/Program.cs)
 
 New endpoints:
 
@@ -148,13 +148,13 @@ New endpoints:
 | `PUT /api/universe/races/{id}` | `PUT` | Update race fields via entity mutation (remove-then-add) |
 | `DELETE /api/universe/races/{id}` | `DELETE` | Remove from RaceFactory, StudioState, and storage. Warn if characters reference this race. |
 
-#### Frontend — [MODIFY] [races.html](file:///c:/C%23/General/A.T.L.A.S/Atlas.Studio/wwwroot/screens/races.html)
+#### Frontend — [MODIFY] [races.html](file:///workspace/Atlas.Studio/wwwroot/screens/races.html)
 - Convert from card-grid-only to **split-view**:
   - **Left pane**: Scrollable card list of races (click to select)
   - **Right pane — Inspector**: Editable fields (Name, Appearance, Lore, Cultural Values, Social Behavior, Abilities)
   - 💾 Save / 🗑️ Delete buttons (delete shows warning if characters use this race)
 
-#### Frontend — [MODIFY] [store.js](file:///c:/C%23/General/A.T.L.A.S/Atlas.Studio/wwwroot/js/store.js)
+#### Frontend — [MODIFY] [store.js](file:///workspace/Atlas.Studio/wwwroot/js/store.js)
 - Add `selectedId`, `selected` to races store
 - Add `selectRace(id)`, `saveSelected()`, `deleteRace(id)`
 
