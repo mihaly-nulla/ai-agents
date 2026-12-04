@@ -8,6 +8,7 @@ AGENTS_DIR="$CONFIG_ROOT/agents"
 
 IS_DEV=false
 SKIP_MCP=false
+SKIP_UNITY=false
 UPDATE=false
 
 for arg in "$@"; do
@@ -18,6 +19,10 @@ for arg in "$@"; do
       ;;
     --skip-mcp)
       SKIP_MCP=true
+      shift
+      ;;
+    --skip-unity)
+      SKIP_UNITY=true
       shift
       ;;
     --update)
@@ -85,6 +90,23 @@ if [ "$SKIP_MCP" = false ]; then
   if [ -f "$REPO_ROOT/setup_mcp.sh" ]; then
     chmod +x "$REPO_ROOT/setup_mcp.sh"
     "$REPO_ROOT/setup_mcp.sh"
+  fi
+fi
+
+# 6. Unity CLI & Antigravity Unity Skills
+if [ "$SKIP_UNITY" = false ]; then
+  echo ""
+  echo "Configuring Unity CLI & Antigravity Unity skills..."
+  if ! command -v unity >/dev/null 2>&1; then
+    echo "      Unity CLI not found. Installing via unity.com/install.sh..."
+    curl -fsSL https://unity.com/install.sh | bash || echo "Warning: Could not install Unity CLI automatically."
+    export PATH="$HOME/.local/bin:$HOME/.unity/bin:$PATH"
+  fi
+  if command -v unity >/dev/null 2>&1; then
+    unity skill install antigravity -y || echo "Warning: Failed to install Unity skills for Antigravity."
+    if command -v agy >/dev/null 2>&1; then
+      agy plugin install https://github.com/Unity-Technologies/unity-agent-plugin || true
+    fi
   fi
 fi
 

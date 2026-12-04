@@ -10,6 +10,8 @@
     Performs a `git pull --ff-only` prior to installing/updating.
 .PARAMETER SkipMCP
     Skips the automatic MCP environment and server setup.
+.PARAMETER SkipUnity
+    Skips Unity CLI and Unity Antigravity skills/plugin setup.
 .PARAMETER FigmaToken
     Optional Figma access token for MCP server configuration.
 .PARAMETER UnityVersion
@@ -20,6 +22,7 @@ param(
     [switch]$Symlink,
     [switch]$Update,
     [switch]$SkipMCP,
+    [switch]$SkipUnity,
     [string]$FigmaToken = $env:FIGMA_ACCESS_TOKEN,
     [string]$UnityVersion = "6"
 )
@@ -144,6 +147,36 @@ if (-not $SkipMCP) {
     $mcpSetupScript = Join-Path $repoRoot "setup_mcp.ps1"
     if (Test-Path $mcpSetupScript) {
         & $mcpSetupScript -FigmaToken $FigmaToken -UnityVersion $UnityVersion
+    }
+}
+
+# 7. Unity CLI & Antigravity Unity Skills
+if (-not $SkipUnity) {
+    Write-Host "`nConfiguring Unity CLI & Antigravity Unity skills..." -ForegroundColor Cyan
+    $unityBinDir = Join-Path $env:LOCALAPPDATA "Unity\bin"
+    if ((Test-Path $unityBinDir) -and ($env:PATH -notlike "*$unityBinDir*")) {
+        $env:PATH = "$unityBinDir;$env:PATH"
+    }
+    if (-not (Get-Command unity -ErrorAction SilentlyContinue)) {
+        Write-Host "      Unity CLI not found. Installing via unity.com/install.ps1..." -ForegroundColor Yellow
+        try {
+            Invoke-RestMethod "https://unity.com/install.ps1" | Invoke-Expression
+            if (Test-Path $unityBinDir) { $env:PATH = "$unityBinDir;$env:PATH" }
+        } catch {
+            Write-Warning "      Could not install Unity CLI automatically: $_"
+        }
+    }
+    if (Get-Command unity -ErrorAction SilentlyContinue) {
+        try {
+            unity skill install antigravity -y
+            if (Get-Command agy -ErrorAction SilentlyContinue) {
+                agy plugin install https://github.com/Unity-Technologies/unity-agent-plugin
+            } else {
+                Write-Host "      Note: 'agy' not in PATH. Unity skills installed; install the Unity plugin in Antigravity > Customizations > Plugins if needed." -ForegroundColor DarkGray
+            }
+        } catch {
+            Write-Warning "      Unity skills/plugin setup encountered an issue: $_"
+        }
     }
 }
 

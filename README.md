@@ -55,7 +55,7 @@ When cloning this repository to any new machine (Windows, macOS, Linux), run the
 # Or Developer Mode (creates live links so repository edits reflect instantly):
 .\install.ps1 -Dev
 
-# With custom parameters / Figma token:
+# With custom parameters / Figma token (add -SkipUnity to skip Unity CLI & skills):
 .\install.ps1 -Dev -FigmaToken "figd_your_token_here" -UnityVersion "6"
 ```
 
